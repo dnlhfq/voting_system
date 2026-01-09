@@ -1,158 +1,157 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.election.model.UserBean"%> 
+<%@page import="com.election.model.CandidateBean"%> 
+<%@page import="com.election.controller.VoteDAO"%>
+<%@page import="com.election.controller.UserDAO"%>
+<%@page import="java.util.List"%>
+<%@page import="java.util.ArrayList"%>
 
 <%
-    // 2. Security Check: Retrieve the UserBean
+    // 1. Security Check
     UserBean currentUser = (UserBean) session.getAttribute("currentUser");
-
-    // 3. Validation: Check if user is logged in AND is actually an Admin
     if (currentUser == null || !currentUser.getRole().equalsIgnoreCase("admin")) {
-        // If not logged in or not an admin, force them back to login
         response.sendRedirect("login.jsp");
         return;
     }
+
+    VoteDAO voteDao = new VoteDAO();
+    UserDAO userDao = new UserDAO();
+
+    // 2. Handle Search Logic
+    String searchQuery = request.getParameter("search");
+    
+    // Compatibility Fix: Use <UserBean> explicitly
+    List<UserBean> studentList = new ArrayList<UserBean>();
+    
+    if(searchQuery != null && !searchQuery.trim().isEmpty()){
+        studentList = userDao.searchStudents(searchQuery);
+    }
+    
+    // 3. Fetch Pending Approvals (Status = 'SUBMITTED')
+    List<CandidateBean> pendingList = voteDao.getPendingCandidates(); 
 %>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard</title>
     <style>
-        /* Exact CSS from your admin_dashboard.html */
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
-        header { text-align: center; padding: 40px 20px; animation: fadeInDown 0.8s ease-out; }
-        header h1 { color: white; font-size: 2.5rem; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); margin-bottom: 15px; }
-        header p { color: white; font-size: 1.1rem; opacity: 0.95; }
-        header p strong { font-weight: 600; }
+        header { text-align: center; padding: 30px; color: white; animation: fadeInDown 0.8s ease-out; }
         main { max-width: 1200px; margin: 0 auto; animation: fadeInUp 0.8s ease-out; }
-        section { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); margin-bottom: 30px; }
-        h2 { color: #333; margin-bottom: 30px; font-size: 1.8rem; position: relative; padding-bottom: 15px; }
-        h2::after { content: ''; position: absolute; bottom: 0; left: 0; width: 60px; height: 4px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 2px; }
-        .stats-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
-        .stat-item { background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%); padding: 25px; border-radius: 12px; text-align: center; border: 2px solid rgba(102, 126, 234, 0.2); }
-        .stat-number { font-size: 2.5rem; font-weight: 700; color: #667eea; margin-bottom: 8px; }
-        .stat-label { color: #555; font-size: 0.95rem; font-weight: 500; }
-        .candidates-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; margin-top: 30px; }
-        .candidate-card { background: #fafafa; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.3s ease; border: 2px solid #e0e0e0; }
-        .candidate-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3); border-color: #667eea; }
-        .candidate-image { width: 100%; height: 250px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); display: flex; align-items: center; justify-content: center; font-size: 5rem; color: white; position: relative; }
-        .candidate-image img { width: 50%; height: 100%; object-fit: cover; object-position: center; display: block; }
-        .candidate-info { padding: 25px; }
-        .candidate-name { font-size: 1.3rem; font-weight: 700; color: #333; margin-bottom: 10px; }
-        .slogan-text { font-size: 0.95rem; color: #666; line-height: 1.6; }
-        nav { text-align: center; margin-top: 20px; animation: fadeIn 1s ease-out 0.5s both; }
-        nav a { display: inline-block; padding: 12px 30px; background: white; color: #667eea; text-decoration: none; border-radius: 10px; font-weight: 600; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        nav a:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); background: #f8f9fa; }
+        
+        section { background: white; border-radius: 15px; padding: 30px; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        h2 { color: #333; border-bottom: 3px solid #667eea; padding-bottom: 10px; margin-bottom: 20px; }
+        
+        /* Search Box */
+        .search-box { display: flex; gap: 10px; margin-bottom: 20px; }
+        .search-box input { flex: 1; padding: 12px; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        .search-box button { padding: 12px 25px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+        /* Table Styles */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
+        th { background: #f8f9fa; color: #555; font-weight: 600; }
+        
+        /* Thumbnail Image in Table */
+        .candidate-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 50%; border: 2px solid #667eea; }
+
+        .btn-appoint { background: #28a745; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.3s; }
+        .btn-appoint:hover { background: #218838; transform: translateY(-2px); }
+        
+        .btn-approve { background: #007bff; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; display: inline-block; font-weight: 600; }
+        .btn-approve:hover { background: #0056b3; }
         
         @keyframes fadeInDown { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     </style>
 </head>
 <body>
     <header>
         <h1>Admin Control Panel</h1>
-        <p>Welcome, <strong><%= currentUser.getName() %></strong>. Manage candidates and view real-time results.</p>
+        <p>Manage Elections & Appoint Candidates</p>
     </header>
     
     <main>
         <section>
-            <h2>Current Voting Results</h2>
+            <h2>📝 Pending Candidate Forms</h2>
+            <p style="color: #666; margin-bottom: 15px;">Review the forms submitted by appointed students. <strong>Check the photo and manifesto</strong> before approving.</p>
             
-            <div class="stats-card">
-                <div class="stat-item">
-                    <div class="stat-number">100</div>
-                    <div class="stat-label">Total Votes Cast</div>
+            <% if (pendingList.isEmpty()) { %>
+                <div style="padding: 20px; text-align: center; background: #f8f9fa; border-radius: 10px; color: #888;">
+                    No pending forms to review.
                 </div>
-                <div class="stat-item">
-                    <div class="stat-number">3</div>
-                    <div class="stat-label">Active Candidates</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-number">45%</div>
-                    <div class="stat-label">Leading Percentage</div>
-                </div>
-            </div>
-
-            <div class="candidates-grid">
-                <div class="candidate-card">
-                    <div class="candidate-image">
-                        <img src="picture/formalpic_1.jpg" alt="Candidate 1">
-                    </div>
-                    <div class="candidate-info">
-                        <div class="candidate-name">Candidate A - John Smith</div>
-                        <div class="slogan-section">
-                            <div class="slogan-text">"Excellence Through Innovation"</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="candidate-card">
-                    <div class="candidate-image">
-                        <img src="picture/formalpic_3.jpg" alt="Candidate 2">
-                    </div>
-                    <div class="candidate-info">
-                        <div class="candidate-name">Candidate B - Emily Chen</div>
-                        <div class="slogan-section">
-                            <div class="slogan-text">"Sustainability, Inclusion, Support"</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="candidate-card">
-                    <div class="candidate-image">
-                        <img src="picture/photo.jpg" alt="Candidate 3">
-                    </div>
-                    <div class="candidate-info">
-                        <div class="candidate-name">Candidate C - Marcus Lee</div>
-                        <div class="slogan-section">
-                            <div class="slogan-text">"Together We Rise"</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <% } else { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Student Name</th>
+                            <th>Faculty</th>
+                            <th>Submitted Manifesto</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% for(CandidateBean c : pendingList) { %>
+                        <tr>
+                            <td>
+                                <img src="<%= c.getImagePath() %>" alt="Photo" class="candidate-thumb">
+                            </td>
+                            <td><%= c.getName() %></td>
+                            <td><%= c.getFaculty() %></td>
+                            <td style="font-style: italic; color: #555;">"<%= c.getManifesto() %>"</td>
+                            <td>
+                                <a href="ApproveCandidateServlet?id=<%= c.getCandidateId() %>" class="btn-approve">✅ Approve</a>
+                            </td>
+                        </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            <% } %>
         </section>
 
         <section>
-            <h2>Manage Candidates</h2>
+            <h2>🔍 Appoint New Candidate</h2>
+            <p style="color: #666; margin-bottom: 15px;">Search for a student to appoint. They will receive a notification to fill out their form.</p>
             
-            <div style="margin-bottom: 20px; text-align: right;">
-                <a href="addCandidate.jsp" style="display: inline-block; padding: 12px 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 10px; font-weight: 600; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); transition: all 0.3s ease;">
-                    ➕ Add New Candidate
-                </a>
-            </div>
+            <form action="" method="GET" class="search-box">
+                <input type="text" name="search" placeholder="Search by Name or ID..." value="<%= searchQuery != null ? searchQuery : "" %>">
+                <button type="submit">Search</button>
+            </form>
 
-            <table style="width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
-                <thead style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
-                    <tr>
-                        <th style="color: white; padding: 18px; text-align: left; font-weight: 600;">No.</th>
-                        <th style="color: white; padding: 18px; text-align: left; font-weight: 600;">Candidate Name</th>
-                        <th style="color: white; padding: 18px; text-align: left; font-weight: 600;">ID</th>
-                        <th style="color: white; padding: 18px; text-align: left; font-weight: 600;">Slogan</th>
-                        <th style="color: white; padding: 18px; text-align: center; font-weight: 600;">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr style="background: #fafafa;">
-                        <td style="padding: 18px; color: #333; border-bottom: 1px solid #e0e0e0;">1</td>
-                        <td style="padding: 18px; color: #333; border-bottom: 1px solid #e0e0e0;">Candidate A - John Smith</td>
-                        <td style="padding: 18px; color: #667eea; border-bottom: 1px solid #e0e0e0; font-weight: 500;">A001</td>
-                        <td style="padding: 18px; color: #333; border-bottom: 1px solid #e0e0e0; font-style: italic;">"Excellence Through Innovation"</td>
-                        <td style="padding: 18px; border-bottom: 1px solid #e0e0e0; text-align: center;">
-                            <button style="padding: 8px 16px; background: #4facfe; color: white; border: none; border-radius: 6px; cursor: pointer; margin-right: 5px; font-weight: 600;">Edit</button>
-                            <button style="padding: 8px 16px; background: #dc3545; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">Delete</button>
-                        </td>
-                    </tr>
+            <% if (studentList.isEmpty() && searchQuery != null) { %>
+                <p style="color: #dc3545; background: #ffe6e6; padding: 10px; border-radius: 5px;">No eligible students found (or they are already candidates).</p>
+            <% } else if (!studentList.isEmpty()) { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Faculty</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% for(UserBean s : studentList) { %>
+                        <tr>
+                            <td><%= s.getId() %></td>
+                            <td><%= s.getName() %></td>
+                            <td><%= s.getFaculty() %></td>
+                            <td>
+                                <form action="AppointServlet" method="POST">
+                                    <input type="hidden" name="studentId" value="<%= s.getId() %>">
+                                    <button type="submit" class="btn-appoint">Appoint</button>
+                                </form>
+                            </td>
+                        </tr>
+                        <% } %>
                     </tbody>
-            </table>
+                </table>
+            <% } %>
         </section>
     </main>
-    
-    <nav>
-        <a href="LogoutServlet">Logout</a>
-    </nav>
 </body>
 </html>
