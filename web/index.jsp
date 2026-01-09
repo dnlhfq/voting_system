@@ -290,7 +290,7 @@
 
         <form action="LoginServlet" method="POST">
             <fieldset>
-                <legend>Select Your RoleHARITH</legend>
+                <legend>Select Your RoleHARITHDanial LALALA</legend>
                 <div class="role-option">
                     <input type="radio" id="role_student" name="user_role" value="student" required>
                     <label for="role_student">Student</label>
