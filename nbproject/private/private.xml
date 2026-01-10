@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project-private xmlns="http://www.netbeans.org/ns/project-private/1">
+    <editor-bookmarks xmlns="http://www.netbeans.org/ns/editor-bookmarks/2" lastBookmarkId="0"/>
+    <open-files xmlns="http://www.netbeans.org/ns/projectui-open-files/2">
+        <group>
+            <file>file:/C:/Users/harit/Documents/NetBeansProjects/CSC584GroupProjectLL/CSC584GroupProject/web/student_dashboard.jsp</file>
+            <file>file:/C:/Users/harit/Documents/NetBeansProjects/CSC584GroupProjectLL/CSC584GroupProject/src/java/com/election/controller/DeleteCandidateServlet.java</file>
+            <file>file:/C:/Users/harit/Documents/NetBeansProjects/CSC584GroupProjectLL/CSC584GroupProject/web/student_dashboard.html</file>
+            <file>file:/C:/Users/harit/Documents/NetBeansProjects/CSC584GroupProjectLL/CSC584GroupProject/src/java/com/election/controller/UserDAO.java</file>
+            <file>file:/C:/Users/harit/Documents/NetBeansProjects/CSC584GroupProjectLL/CSC584GroupProject/src/java/com/election/controller/EditCandidateServlet.java</file>
+            <file>file:/C:/Users/harit/Documents/NetBeansProjects/CSC584GroupProjectLL/CSC584GroupProject/src/java/com/election/model/CandidateBean.java</file>
+            <file>file:/C:/Users/harit/Documents/NetBeansProjects/CSC584GroupProjectLL/CSC584GroupProject/web/editCandidate.jsp</file>
+            <file>file:/C:/Users/harit/Documents/NetBeansProjects/CSC584GroupProjectLL/CSC584GroupProject/src/java/com/election/controller/VoteDAO.java</file>
+            <file>file:/C:/Users/harit/Documents/NetBeansProjects/CSC584GroupProjectLL/CSC584GroupProject/web/admin_dashboard.html</file>
+            <file>file:/C:/Users/harit/Documents/NetBeansProjects/CSC584GroupProjectLL/CSC584GroupProject/web/admin_dashboard.jsp</file>
+        </group>
+    </open-files>
+</project-private>
